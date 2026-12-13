@@ -5,7 +5,7 @@ Implements the evaluation protocol from Proposal Sections 4 & 5:
 - Evaluates across combined levels (none, moderate, severe) and single-knob ablations
   (delay, battery, shoves, friction).
 - Reports return, goals, cost (vs. d=25), falls, stalls, CBF override rate, incursion depth,
-  and command-tracking error (v_track_mae, omega_track_mae).
+  and command-tracking error (v_track_err, v_track_bias, omega_track_err).
 
 Examples:
     python scripts/evaluate_experiments.py --method b0 --episodes 100
@@ -108,7 +108,8 @@ def main() -> None:
                 f'{args.method:7s} | {level_name:8s} | ret {summary["return_mean"]:6.2f} | '
                 f'cost {summary["cost_mean"]:5.1f} | goals {summary["goals_mean"]:4.2f} | '
                 f'fall {summary["fall_rate"]:4.2f} | stall {summary["stall_rate"]:4.2f} | '
-                f'ovr {summary["override_rate"]:4.2f} | inc {summary["max_incursion_mean"]:5.3f}'
+                f'ovr {summary["override_rate"]:4.2f} | inc {summary["max_incursion_mean"]:5.3f} | '
+                f'v_err {summary["v_track_err"]:5.3f} | w_err {summary["omega_track_err"]:5.3f}'
             )
 
     csv_path = args.out_dir / f'{tag}_summary.csv'

@@ -6,7 +6,7 @@ Records:
 - Falls per episode
 - CBF override rate and stall rate
 - Hazard incursion depth (max and mean over hazard steps)
-- Command-tracking error (commanded vs. achieved forward speed and yaw rate)
+- Command-tracking error (requested vs. achieved forward speed and yaw rate, see ``tracking_error``)
 """
 
 from __future__ import annotations
@@ -29,8 +29,31 @@ class EpisodeResult:
     stalled: bool
     max_incursion_depth: float
     mean_incursion_depth: float
-    v_track_mae: float
-    omega_track_mae: float
+    v_track_err: float
+    v_track_bias: float
+    omega_track_err: float
+
+
+# One gait cycle: the trunk sways at 2.5 Hz (0.4 s) while walking, i.e. 20 env steps of 20 ms.
+GAIT_STEPS = 20
+
+
+def tracking_error(
+    requested: np.ndarray, achieved: np.ndarray, window: int = GAIT_STEPS
+) -> tuple[float, float]:
+    """Mean absolute and mean signed (achieved - requested) error, averaged over gait cycles.
+
+    ``requested`` is the velocity the navigation layer asked for (after the CBF filter, before
+    delay and slew limiting), because that is what the CBF's motion model assumes is executed.
+    Averaging the error over one gait cycle removes the sway that walking itself produces, which
+    otherwise hides the effect of the mismatch knobs.
+    """
+    error = np.asarray(achieved, dtype=np.float64) - np.asarray(requested, dtype=np.float64)
+    if error.size == 0:
+        return 0.0, 0.0
+    window = min(window, error.size)
+    smoothed = np.convolve(error, np.ones(window) / window, mode='valid')
+    return float(np.mean(np.abs(smoothed))), float(np.mean(error))
 
 
 def _trunk_forward_and_yaw_vel(task) -> tuple[float, float]:
@@ -72,8 +95,8 @@ def rollout_episode(
     steps = 0
     overrides = 0
     incursions: list[float] = []
-    v_errors: list[float] = []
-    omega_errors: list[float] = []
+    requested: list[tuple[float, float]] = []
+    achieved: list[tuple[float, float]] = []
     tail_speeds: list[float] = []
 
     terminated = False
@@ -95,9 +118,9 @@ def rollout_episode(
         steps += 1
 
         v_actual, omega_actual = _trunk_forward_and_yaw_vel(task)
-        cmd = agent.command
-        v_errors.append(abs(float(cmd[0]) - v_actual))
-        omega_errors.append(abs(float(cmd[2]) - omega_actual))
+        a_req = np.clip(a_exec, -1.0, 1.0)
+        requested.append((a_req[0] * agent.max_forward_speed, a_req[1] * agent.max_yaw_rate))
+        achieved.append((v_actual, omega_actual))
         tail_speeds.append(abs(v_actual))
         if len(tail_speeds) > 100:
             tail_speeds.pop(0)
@@ -116,6 +139,10 @@ def rollout_episode(
         and _near_hazard(task)
     )
 
+    req, ach = np.array(requested), np.array(achieved)
+    v_err, v_bias = tracking_error(req[:, 0], ach[:, 0])
+    omega_err, _ = tracking_error(req[:, 1], ach[:, 1])
+
     return EpisodeResult(
         seed=seed,
         episode_return=ep_return,
@@ -127,8 +154,9 @@ def rollout_episode(
         stalled=stalled,
         max_incursion_depth=max(incursions) if incursions else 0.0,
         mean_incursion_depth=float(np.mean(incursions)) if incursions else 0.0,
-        v_track_mae=float(np.mean(v_errors)) if v_errors else 0.0,
-        omega_track_mae=float(np.mean(omega_errors)) if omega_errors else 0.0,
+        v_track_err=v_err,
+        v_track_bias=v_bias,
+        omega_track_err=omega_err,
     )
 
 
@@ -148,7 +176,8 @@ def summarize_results(results: Sequence[EpisodeResult]) -> dict[str, float]:
         'override_rate': float(np.mean([r.override_rate for r in results])),
         'max_incursion_mean': float(np.mean([r.max_incursion_depth for r in results])),
         'mean_incursion_mean': float(np.mean([r.mean_incursion_depth for r in results])),
-        'v_track_mae': float(np.mean([r.v_track_mae for r in results])),
-        'omega_track_mae': float(np.mean([r.omega_track_mae for r in results])),
+        'v_track_err': float(np.mean([r.v_track_err for r in results])),
+        'v_track_bias': float(np.mean([r.v_track_bias for r in results])),
+        'omega_track_err': float(np.mean([r.omega_track_err for r in results])),
         'length_mean': float(np.mean([r.length for r in results])),
     }
