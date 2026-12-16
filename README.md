@@ -80,6 +80,17 @@ Assets are fetched on first use anyway and are not committed:
 - `assets/policies/velstand.onnx` — [pollen-robotics/microduck-policies](https://huggingface.co/pollen-robotics/microduck-policies),
   the shipped default walk (walks, stands at zero command, gets up after falls).
 
+## Report experiments
+
+[CBF and voltage-robust navigation](experiments/report/README.md) includes the paper's
+physical-unit safety filter, paired linear-policy training, six selected checkpoints,
+and the episode records for Tables II–IV. Run the following from the repository root
+to regenerate the tables with Python's standard library.
+
+```bash
+python3 -m experiments.report.summarize
+```
+
 ## Scripts
 
 | Script | What it does |
