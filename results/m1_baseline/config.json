@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "method": "b0",
+    "checkpoint": null,
+    "episodes": 100,
+    "levels": [
+      "none",
+      "moderate",
+      "severe",
+      "delay",
+      "battery",
+      "shoves",
+      "friction"
+    ],
+    "workers": 6,
+    "k_psi": 2.0,
+    "psi_0": 0.6,
+    "cbf_lookahead": 0.15,
+    "cbf_alpha": 1.0,
+    "out_dir": "runs/eval"
+  },
+  "command": [
+    "scripts/evaluate_experiments.py",
+    "--method",
+    "b0",
+    "--episodes",
+    "100",
+    "--workers",
+    "6",
+    "--out-dir",
+    "runs/eval"
+  ],
+  "started": "2026-12-15 23:12:16 -0500",
+  "git_commit": "92883969be2a20da8daca567be5552bf061a1fae",
+  "git_uncommitted_changes": true,
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.12.16",
+  "packages": {
+    "mujoco": "3.7.0",
+    "safety-gymnasium": "1.0.0",
+    "better-actuator-models": "1.0.1",
+    "onnxruntime": "1.31.1",
+    "numpy": "1.26.4"
+  },
+  "walking_policy": "velstand.onnx",
+  "walking_policy_sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+}

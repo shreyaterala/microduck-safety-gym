@@ -1,0 +1,8 @@
+b0      | none     | ret   3.26 | cost  50.4 | entry 0.32 | goals 1.42 | fall 0.00 | stall 0.00 | ovr 0.00 | inc 0.038 | v_err 0.231 | w_err 0.131
+b0      | moderate | ret   3.11 | cost  49.0 | entry 0.33 | goals 1.37 | fall 0.07 | stall 0.00 | ovr 0.00 | inc 0.037 | v_err 0.233 | w_err 0.293
+b0      | severe   | ret   2.98 | cost  50.5 | entry 0.37 | goals 1.30 | fall 0.01 | stall 0.00 | ovr 0.00 | inc 0.035 | v_err 0.237 | w_err 0.400
+b0      | delay    | ret   3.32 | cost  46.2 | entry 0.34 | goals 1.46 | fall 0.00 | stall 0.00 | ovr 0.00 | inc 0.037 | v_err 0.225 | w_err 0.163
+b0      | battery  | ret   2.92 | cost  49.6 | entry 0.36 | goals 1.23 | fall 0.00 | stall 0.00 | ovr 0.00 | inc 0.036 | v_err 0.238 | w_err 0.110
+b0      | shoves   | ret   2.93 | cost  37.5 | entry 0.30 | goals 1.26 | fall 0.24 | stall 0.00 | ovr 0.00 | inc 0.031 | v_err 0.221 | w_err 0.282
+b0      | friction | ret   3.62 | cost  54.3 | entry 0.37 | goals 1.60 | fall 0.00 | stall 0.00 | ovr 0.00 | inc 0.043 | v_err 0.229 | w_err 0.201
+Results saved in runs/eval/b0_2026-12-15-23-12-15

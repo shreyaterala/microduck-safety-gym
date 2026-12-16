@@ -1,0 +1,26 @@
+{
+  "settings": {
+    "policies": "yvonne177/microduck-safety-gym f0bf0a9 trained_policies/ppo_lag/ppo-lag-full-20261213-seed{0,1,2} epoch-100.pt",
+    "actions": "deterministic",
+    "layout_seeds": "0-99"
+  },
+  "command": [
+    "ppofull.py",
+    "<policy dir>",
+    "runs/eval"
+  ],
+  "started": "2026-12-15 23:57:52 -0500",
+  "git_commit": "112dd40532e08994d0a2d8f71ed3966fcb80eac3",
+  "git_uncommitted_changes": true,
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.12.16",
+  "packages": {
+    "mujoco": "3.7.0",
+    "safety-gymnasium": "1.0.0",
+    "better-actuator-models": "1.0.1",
+    "onnxruntime": "1.31.1",
+    "numpy": "1.26.4"
+  },
+  "walking_policy": "velstand.onnx",
+  "walking_policy_sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+}
